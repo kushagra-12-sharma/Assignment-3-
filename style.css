@@ -1,0 +1,544 @@
+/* =====================================================================
+   Web Dev I - Lab Assignment 3: Responsive Personal Portfolio
+   Techniques: Flexbox, CSS Grid, media queries (mobile-first),
+   relative units, transitions, transforms, keyframe animations
+   ===================================================================== */
+
+/* ---------- 1. Design tokens (colour theme: indigo, mint, orange) ---------- */
+:root {
+  --ink: #161b33;          /* main text + footer */
+  --indigo: #3a3fd6;       /* primary colour */
+  --mint: #0e9f7e;         /* secondary colour */
+  --orange: #e8590c;       /* highlight colour */
+  --paper: #ffffff;
+  --tint: #f2f4fb;         /* alternate section background */
+  --muted: #4b5173;        /* secondary text */
+  --line: #dde1f0;
+
+  --font-heading: "Bricolage Grotesque", "Segoe UI", sans-serif;
+  --font-body: "DM Sans", "Segoe UI", sans-serif;
+
+  --radius: 0.75rem;
+  --space: clamp(3rem, 8vw, 6rem);   /* vertical section spacing */
+}
+
+/* ---------- 2. Reset and base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;           /* 1rem = 16px, scales with user settings */
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;  /* keeps headings clear of the sticky header */
+}
+
+body {
+  font-family: var(--font-body);
+  line-height: 1.65;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Typography hierarchy: big headings, medium subheadings, readable body */
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  line-height: 1.15;
+}
+
+h1 { font-size: clamp(2rem, 5vw + 0.75rem, 3.5rem); }
+h2 { font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem); margin-bottom: 0.75rem; }
+h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+
+/* Visible keyboard focus */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 0.19rem solid var(--orange);
+  outline-offset: 0.2rem;
+}
+
+/* ---------- 3. Layout helpers ---------- */
+.container {
+  width: 90%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--space);
+}
+
+.section-tint {
+  background: var(--tint);
+}
+
+.section-intro {
+  color: var(--muted);
+  max-width: 40rem;
+  margin-bottom: 2rem;
+}
+
+/* ---------- 4. Header (FLEXBOX) ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(0.5rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.header-inner {
+  display: flex;
+  flex-wrap: wrap;                 /* logo and links stack if space runs out */
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-block: 0.75rem;
+}
+
+.logo {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 1.4rem;
+}
+
+.logo span {
+  color: var(--indigo);
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.nav-links a {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.35rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+  transition: color 0.3s ease;
+}
+
+/* Hover: colour change + underline that grows from the left (transform) */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0.125rem;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: var(--indigo);
+}
+
+.nav-links a:hover::after,
+.nav-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 0.8em 1.6em;
+  border: 0.125rem solid var(--indigo);
+  border-radius: 62.5rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease,
+              background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-primary {
+  background: var(--indigo);
+  color: var(--paper);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--indigo);
+}
+
+/* Hover: lift (transform) + shadow + colour change */
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-0.2rem);
+  box-shadow: 0 0.6rem 1.2rem rgba(58, 63, 214, 0.28);
+}
+
+.btn-primary:hover {
+  background: var(--mint);
+  border-color: var(--mint);
+}
+
+.btn-outline:hover {
+  background: var(--indigo);
+  color: var(--paper);
+}
+
+/* ---------- 6. Hero (FLEXBOX: text left, image right on larger screens) ---------- */
+.hero {
+  display: flex;
+  align-items: center;
+  min-height: 85vh;                   /* vh unit */
+  padding-block: 3rem;
+  background: linear-gradient(180deg, var(--tint) 0%, var(--paper) 100%);
+}
+
+.hero-inner {
+  display: flex;
+  flex-direction: column;             /* mobile: text above image */
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.hero-text {
+  flex: 1 1 55%;
+}
+
+.hero-greeting {
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+.hero-lead {
+  max-width: 34rem;
+  margin-block: 1.25rem 1.75rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.hero-image {
+  flex: 0 1 35%;
+  width: min(70%, 20rem);
+}
+
+.hero-image img {
+  width: 100%;
+  border-radius: 50%;
+  border: 0.375rem solid var(--paper);
+  box-shadow: 0 1rem 2.5rem rgba(22, 27, 51, 0.2);
+  animation: float 5s ease-in-out infinite;
+}
+
+/* Colour-changing text: cycles through the three theme colours */
+.color-shift {
+  display: inline-block;
+  animation: colorShift 6s ease-in-out infinite;
+}
+
+/* ---------- 7. Card grids (CSS GRID) ---------- */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;         /* mobile: one column */
+  gap: 1.25rem;
+}
+
+.card {
+  display: flex;                      /* Flexbox inside each card */
+  flex-direction: column;
+  padding: 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card p {
+  color: var(--muted);
+}
+
+/* Hover: card lifts and gets a coloured edge */
+.card:hover {
+  transform: translateY(-0.4rem);
+  border-color: var(--indigo);
+  box-shadow: 0 1rem 2rem rgba(58, 63, 214, 0.16);
+}
+
+.skills-grid .card {
+  border-top: 0.25rem solid var(--mint);
+}
+
+.projects-grid .card {
+  border-top: 0.25rem solid var(--indigo);
+}
+
+.card-link {
+  margin-top: auto;                   /* pushes the link to the bottom of the card */
+  padding-top: 1rem;
+  font-weight: 700;
+  color: var(--indigo);
+  transition: color 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.card-link:hover {
+  color: var(--orange);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- 8. About ---------- */
+.about-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.about-text {
+  flex: 1 1 60%;
+  max-width: 40rem;
+}
+
+.about-text p + p {
+  margin-top: 1rem;
+}
+
+.about-facts {
+  flex: 1 1 35%;
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.5rem;
+  background: var(--tint);
+  border-left: 0.25rem solid var(--orange);
+  border-radius: var(--radius);
+}
+
+/* ---------- 9. Contact (FLEXBOX layout + form) ---------- */
+.contact-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.contact-intro {
+  flex: 1 1 35%;
+}
+
+.contact-intro p {
+  color: var(--muted);
+}
+
+.contact-form {
+  flex: 1 1 60%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group label {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.form-group input:hover,
+.form-group textarea:hover {
+  border-color: var(--indigo);
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 0.2rem rgba(58, 63, 214, 0.2);
+}
+
+.contact-form .btn {
+  align-self: flex-start;
+}
+
+/* ---------- 10. Footer (FLEXBOX) ---------- */
+.site-footer {
+  padding-block: 2rem;
+  background: var(--ink);
+  color: #c9cde6;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.footer-links a {
+  transition: color 0.3s ease;
+}
+
+.footer-links a:hover {
+  color: var(--orange);
+}
+
+/* ---------- 11. Animations ---------- */
+
+/* Sections fade in and slide up slightly when the page loads */
+.fade-in {
+  animation: fadeIn 0.9s ease-out both;
+}
+
+/* Hero content slides in one piece after another */
+.hero-text > * {
+  animation: slideInLeft 0.8s ease-out both;
+}
+.hero-text > :nth-child(2) { animation-delay: 0.1s; }
+.hero-text > :nth-child(3) { animation-delay: 0.2s; }
+.hero-text > :nth-child(4) { animation-delay: 0.3s; }
+
+.hero-image {
+  animation: fadeIn 1s ease-out 0.3s both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(1.5rem); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-2rem); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes colorShift {
+  0%, 100% { color: var(--indigo); }
+  33%      { color: var(--mint); }
+  66%      { color: var(--orange); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.6rem); }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =====================================================================
+   RESPONSIVE BREAKPOINTS (mobile-first: base styles above are mobile)
+   ===================================================================== */
+
+/* Large phones / small tablets: 600px and up (37.5em) */
+@media (min-width: 37.5em) {
+  .nav-links { gap: 1.75rem; }
+
+  .skills-grid,
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);   /* two columns */
+  }
+
+  .footer-inner {
+    flex-direction: row;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+/* Tablets: 768px and up (48em) */
+@media (min-width: 48em) {
+  .hero-inner {
+    flex-direction: row;                      /* text left, image right */
+    justify-content: space-between;
+    gap: 4%;
+  }
+
+  .hero-text { text-align: left; }
+  .hero-image { width: auto; }
+
+  .about-layout,
+  .contact-layout {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 3rem;
+  }
+}
+
+/* Desktop: 1024px and up (64em) */
+@media (min-width: 64em) {
+  .skills-grid {
+    grid-template-columns: repeat(4, 1fr);    /* four columns */
+  }
+
+  .projects-grid {
+    grid-template-columns: repeat(3, 1fr);    /* three columns */
+  }
+
+  .card { padding: 1.75rem; }
+}
